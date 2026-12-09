@@ -18,6 +18,8 @@ Batch Return Ledger matches the downloaded output and error files to their origi
 
 [![Verify](https://github.com/vova12345678910/batch-return-check/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/vova12345678910/batch-return-check/actions/workflows/verify.yml)
 
+[View the HTML report produced by the paid example](https://developer-release-checks.peakedart9.chatgpt.site/samples/batch-example.html).
+
 **Sample guarantee.** On Python 3.9+, the included four-request fixture produces two completions, one expired retry candidate and one missing request.
 
 [Get Batch Return Ledger · $39 perpetual organization license](https://app.lava.top/products/ba0be869-d50e-4cc5-a21f-a187ae6cd60f)
