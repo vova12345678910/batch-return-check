@@ -1,0 +1,28 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo '{"custom_id":"one","method":"POST","url":"/v1/responses","body":{}}' > good.jsonl
+          cat good.jsonl good.jsonl > duplicate.jsonl
+      - uses: ./
+        with:
+          manifest: good.jsonl
+      - id: duplicate
+        uses: ./
+        continue-on-error: true
+        with:
+          manifest: duplicate.jsonl
+      - env:
+          RESULT: ${{ steps.duplicate.outcome }}
+        run: |
+          test "$RESULT" = failure
+          code=0
+          python3 check.py duplicate.jsonl > result.txt 2>&1 || code=$?
+          test "$code" = 1
+          grep -F 'duplicate custom_id' result.txt

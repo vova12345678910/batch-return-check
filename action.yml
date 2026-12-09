@@ -1,0 +1,17 @@
+name: Batch Return Check
+description: Detect duplicate request IDs and malformed envelopes in one LLM batch JSONL manifest.
+branding:
+  icon: list
+  color: blue
+inputs:
+  manifest:
+    description: Relative path to the request JSONL
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        CHECK_PATH: ${{ github.action_path }}
+      run: python3 "$CHECK_PATH/check.py" -- "$MANIFEST"
