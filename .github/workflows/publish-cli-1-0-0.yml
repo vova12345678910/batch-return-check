@@ -1,0 +1,44 @@
+name: Publish standalone CLI 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-cli-1-0-0.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-cli-1-0-0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the tested release files
+        env:
+          ORIGIN: https://developer-release-checks.peakedart9.chatgpt.site/cli-releases/batch-return-check
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --retry 2 "$ORIGIN/batch-return-check-cli-1.0.0.zip" -o 'batch-return-check-cli-1.0.0.zip'
+          curl --fail --show-error --silent --retry 2 "$ORIGIN/release-notes.md" -o release-notes.md
+          printf '%s  %s\n' '2e6c2078dbac20135f0c5b67ca6740634896481638ddd8efbfbfe857a3eb3e34' 'batch-return-check-cli-1.0.0.zip' > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          printf '%s  %s\n' '0e79a7ecea7a0e24241051de16a838f2ce3de6084ca4536de3d3634d8324a8c4' release-notes.md | sha256sum --check
+      - name: Publish the verified CLI archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view cli-v1.0.0 >/dev/null 2>&1; then
+            echo 'Release already exists. Leaving its tag and assets intact.'
+            exit 0
+          fi
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GH_REPO/git/ref/tags/cli-v1.0.0")
+          if [ "$status" != 404 ]; then
+            echo "Tag check returned HTTP $status. Leaving the tag intact."
+            exit 1
+          fi
+          gh release create cli-v1.0.0 'batch-return-check-cli-1.0.0.zip' SHA256SUMS --target "$GITHUB_SHA" --title 'Standalone CLI 1.0.0' --notes-file release-notes.md --latest=false
